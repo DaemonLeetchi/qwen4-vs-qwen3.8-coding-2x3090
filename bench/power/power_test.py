@@ -3,7 +3,7 @@
 Déroulé d'une mesure :
   1. vérifie que la limite réellement appliquée aux 2 GPU = --watts (sinon s'arrête) ;
   2. enregistre nvidia-smi chaque seconde (temp, conso, fréquence, ventilateur) ;
-  3. lance bench/speed.py (balayage 1K→128K + 10 tours d'agent), label vllm-int8-pl<W> ;
+  3. lance bench/speed.py (balayage 1K→128K + 10 tours d'agent), label <prefix>-pl<W> (défaut vllm-int8) ;
   4. charge soutenue (--soak-min minutes de génération continue) pour atteindre
      l'équilibre thermique, comme pendant un vrai travail d'agent ;
   5. écrit un résumé dans bench/power/summary.jsonl.
@@ -93,9 +93,9 @@ def run(a):
     lim = current_limits()
     if any(abs(w - a.watts) > 1 for w in lim.values()):
         sys.exit(f"Limite appliquée {lim} != {a.watts} W. Lancer d'abord (admin) : bench\\power\\set-power-limit.ps1 {a.watts}")
-    label = f"vllm-int8-pl{a.watts}"
+    label = f"{a.prefix}-pl{a.watts}"
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    log_path = HERE / f"smi-pl{a.watts}-{stamp}.csv"
+    log_path = HERE / f"smi-{a.prefix}-pl{a.watts}-{stamp}.csv"
     logger = subprocess.Popen(["nvidia-smi", f"--query-gpu={FIELDS}", "--format=csv,noheader,nounits",
                                "-lms", "1000", "-f", str(log_path)])
     try:
@@ -125,13 +125,13 @@ def compare():
     recs = [json.loads(l) for l in open(HERE / "summary.jsonl", encoding="utf-8")]
     last = {}
     for r in recs:
-        last[r["watts"]] = r
-    print("| Limite | Prefill 8–32K | Prefill 128K | Décodage | TTFT agent | Décodage soutenu "
+        last[r["label"]] = r   # dernière mesure par modèle et par limite
+    print("| Mesure | Prefill 8–32K | Prefill 128K | Décodage | TTFT agent | Décodage soutenu "
           "| GPU0 °C (max) | GPU1 °C (max) | Conso GPU0+1 | Ventilo max |")
     print("|---|---|---|---|---|---|---|---|---|---|")
-    for w in sorted(last, reverse=True):
-        r = last[w]; s = r["gpu_soak_steady"]; g0, g1 = s.get("0", s.get(0)), s.get("1", s.get(1))
-        print(f"| {w} W | {r['prefill_8k_32k']} t/s | {r['prefill_128k']} t/s | {r['decode_sweep']} t/s "
+    for lab in sorted(last, key=lambda k: (k.rsplit("-pl", 1)[0], -last[k]["watts"])):
+        r = last[lab]; s = r["gpu_soak_steady"]; g0, g1 = s.get("0", s.get(0)), s.get("1", s.get(1))
+        print(f"| {lab} | {r['prefill_8k_32k']} t/s | {r['prefill_128k']} t/s | {r['decode_sweep']} t/s "
               f"| {r['agent_ttft_avg']} s | {r['soak_decode_avg']} t/s "
               f"| {g0['temp_avg']} ({g0['temp_max']:.0f}) | {g1['temp_avg']} ({g1['temp_max']:.0f}) "
               f"| {g0['power_avg_busy'] + g1['power_avg_busy']:.0f} W | {g0['fan_max']:.0f} / {g1['fan_max']:.0f} % |")
@@ -145,4 +145,5 @@ if __name__ == "__main__":
     ap.add_argument("--soak-min", type=int, default=10)
     ap.add_argument("--base", default="http://localhost:8000/v1")
     ap.add_argument("--model", default="qwen3.8-27b")
+    ap.add_argument("--prefix", default="vllm-int8", help="début du label (ex. qwen4-w4a16) : label = <prefix>-pl<W>")
     run(ap.parse_args())

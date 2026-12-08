@@ -128,14 +128,18 @@ Qwen Code writes **automatic memory notes** to `~/.qwen/memories` (global) and `
 
 ## Power limit: 350 W vs 300 W
 
-Qwen3.8-27B, same benchmark (`bench/power/power_test.py`, 10 min of sustained load plus `nvidia-smi` logging). Raw data: [`results/power-limit.jsonl`](results/power-limit.jsonl).
+Each run uses `bench/power/power_test.py`: the speed benchmark, then 10 min of sustained generation to reach thermal equilibrium, with `nvidia-smi` logged every second. Temperatures and power are averaged over the last 5 min. Raw data: [`results/power-limit.jsonl`](results/power-limit.jsonl).
 
-| Limit | Prefill 8–32k | Prefill 128k | Decode | Sustained decode | GPU0 / GPU1 °C (avg) | Power (both GPUs) |
+| Model @ limit | Prefill 32k / 128k | Decode, sweep | Decode, agent turns | Sustained decode | GPU0 / GPU1 °C | Power (both GPUs, sustained) |
 |---|---|---|---|---|---|---|
-| 350 W | 1 701 t/s | 1 253 t/s | 78.4 t/s | 80.9 t/s | 67.9 / 60.2 | 646 W |
-| 300 W | 1 637 t/s | 1 203 t/s | 76.1 t/s | 82.1 t/s | 67.0 / 58.0 | 596 W |
+| Qwen3.8-27B @ 350 W | 1 642 / 1 253 t/s | 78.4 t/s | 95.5 t/s | 80.9 t/s | 67.9 / 60.2 | 646 W |
+| Qwen3.8-27B @ 300 W | 1 577 / 1 203 t/s | 76.1 t/s | 94.4 t/s | 82.1 t/s | 67.0 / 58.0 | 596 W |
+| Qwen4-35B-A3B @ 350 W | 7 269 / 6 897 t/s | 143.9 t/s | 163.9 t/s | 154.8 t/s | 69.9 / 53.9 | 525 W |
+| Qwen4-35B-A3B @ 300 W | 7 282 / 6 823 t/s | 139.4 t/s | 147.2 t/s | 148.6 t/s | 68.9 / 53.5 | 510 W |
 
-At 300 W, you lose about 4 % of prefill, decode stays the same, and you save 50 W.
+- **Qwen3.8-27B (dense):** it hits the limit. At 300 W, prefill drops by ~4 %, decode stays the same, and you save 50 W.
+- **Qwen4-35B-A3B (MoE, 3B active):** it stays around **255–270 W per card under sustained load, even with a 350 W limit**. A 300 W limit only clips short peaks: prefill is unchanged and decode drops by ~4 % (up to ~10 % on short agent turns), for only ~15 W saved.
+- **Qwen4 at 300 W vs the 27B at 300 W:** ~85 W less, for ~1.8× the decode speed and ~4.5× the prefill speed.
 
 ---
 
