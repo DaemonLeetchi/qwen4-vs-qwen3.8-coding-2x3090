@@ -1,0 +1,9 @@
+{
+  "id": "07-py-bug-prod-config",
+  "lang": "python",
+  "category": "debug-depuis-ticket",
+  "difficulty": 2,
+  "prompt": "Lis ISSUE.md, trouve la cause du bug dans le paquet app/ et corrige-la à la racine. Ajoute un test de non-régression dans tests/.",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}

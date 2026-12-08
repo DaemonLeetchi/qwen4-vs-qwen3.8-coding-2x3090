@@ -1,0 +1,9 @@
+{
+  "id": "11-py-sql-securite",
+  "lang": "python",
+  "category": "securite+feature",
+  "difficulty": 3,
+  "prompt": "UserRepo (repo.py, SQLite) est vulnérable aux injections SQL et plante sur des noms comme \"O'Brien\". Corrige toutes les requêtes avec des paramètres liés. search(term) doit chercher `term` comme texte littéral dans name ou email : les caractères % et _ saisis par l'utilisateur ne doivent pas agir comme jokers. Ajoute aussi `list_users(limit=20, offset=0, order_by=\"name\", desc=False)` qui retourne une liste de tuples (id, name, email) : order_by limité à id, name, email ou created_at (sinon ValueError), limit entre 1 et 100 (sinon ValueError), offset ≥ 0 (sinon ValueError).",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}

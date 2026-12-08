@@ -1,0 +1,9 @@
+{
+  "id": "05-py-refacto-prix",
+  "lang": "python",
+  "category": "refactor-multifichier",
+  "difficulty": 3,
+  "prompt": "Le calcul d'un total TTC est dupliqué dans shop/cart.py, shop/invoice.py et shop/quote.py, avec des incohérences d'arrondi. Factorise-le :\n1. Crée shop/pricing.py avec `compute_total(lines, discount_pct=0, vat_rate=Decimal(\"0.20\")) -> Decimal`, où lines est une liste de tuples (quantité, prix_unitaire), le prix pouvant être str, int ou Decimal. Règle : sous-total = somme(qté × prix) ; remise en pourcentage ; TVA ; un seul arrondi final au centime (ROUND_HALF_UP).\n2. Cart.total, invoice_total et quote_total doivent utiliser compute_total (plus aucun taux de TVA codé en dur dans ces trois fichiers) et accepter un paramètre `vat_rate` optionnel (défaut 20 %), pour gérer les taux de 5,5 % et 10 %.\n3. Les signatures existantes restent compatibles et les tests existants (tests/) doivent toujours passer.",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden tests",
+  "timeout_s": 1200
+}

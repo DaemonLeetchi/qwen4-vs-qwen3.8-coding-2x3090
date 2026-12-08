@@ -1,0 +1,9 @@
+{
+  "id": "14-js-routeur",
+  "lang": "javascript",
+  "category": "feature",
+  "difficulty": 3,
+  "prompt": "Le Router de src/router.js ne gère que des chemins exacts. Fais-le évoluer en gardant l'API existante :\n1. Paramètres nommés : `/users/:id` correspond à `/users/42`, avec params = { id: '42' }. Les valeurs sont décodées (`%20` → espace).\n2. Joker final : `/files/*` correspond à `/files/a/b.txt`, avec params['*'] = 'a/b.txt'.\n3. match() retourne aussi `query` : un objet construit depuis la query string, valeurs décodées ; pour une clé répétée, c'est la dernière valeur qui compte.\n4. Le slash final est ignoré : `/users/42/` équivaut à `/users/42`.\n5. Priorité : une route statique l'emporte sur une route à paramètre, quel que soit l'ordre de déclaration (`/users/me` avant `/users/:id`) ; à égalité, c'est l'ordre de déclaration qui compte.\n6. Si le chemin correspond mais pas la méthode, match() retourne `{ error: 405, allow: [...] }` (méthodes triées par ordre alphabétique) ; si rien ne correspond, il retourne null.\nAucune dépendance externe. Tests : `node --test`.",
+  "test_cmd": "node --test tests_hidden/*.test.js",
+  "timeout_s": 1200
+}

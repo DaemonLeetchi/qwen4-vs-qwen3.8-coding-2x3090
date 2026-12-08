@@ -1,0 +1,9 @@
+{
+  "id": "15-js-store-async",
+  "lang": "javascript",
+  "category": "refactor+concurrence",
+  "difficulty": 3,
+  "prompt": "Modernise src/store.js (un stockage clé/valeur dans un fichier JSON) :\n1. Convertis l'API à base de callbacks en promesses / async-await : `get(key)`, `set(key, value)` et `remove(key)` retournent des Promises (pas de callbacks). `get` d'une clé absente résout `undefined`. `remove` résout `true` si la clé existait, `false` sinon.\n2. Corrige le bug de concurrence : quand plusieurs `set()` sont lancés en parallèle (sans await entre eux), des écritures sont perdues. Toutes les écritures doivent être conservées, même pour 50 `set` simultanés sur la même instance.\n3. Si le fichier contient du JSON invalide, `get` doit rejeter avec une erreur (pas de crash du processus).\n4. Ajoute `keys()` qui résout la liste triée des clés.\nUtilise uniquement node:fs/promises. Tests : `node --test`.",
+  "test_cmd": "node --test tests_hidden/*.test.js",
+  "timeout_s": 1200
+}

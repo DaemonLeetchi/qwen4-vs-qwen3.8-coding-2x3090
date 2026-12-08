@@ -1,0 +1,9 @@
+{
+  "id": "17-php-inscription-validation",
+  "lang": "php",
+  "category": "validation",
+  "difficulty": 2,
+  "prompt": "L'API d'inscription à un événement (POST /api/events/{event}/registrations, voir RegistrationController) valide très mal les données. Déplace la validation dans une FormRequest `App\\Http\\Requests\\StoreRegistrationRequest` et applique ces règles :\n1. `name` : obligatoire, chaîne de 2 à 100 caractères (espaces de début et de fin ignorés).\n2. `email` : obligatoire, adresse e-mail valide, mise en minuscules avant la validation et avant l'enregistrement. Une même adresse ne peut s'inscrire qu'une fois au même événement, mais peut s'inscrire à plusieurs événements.\n3. `phone` : facultatif. S'il est fourni, c'est un numéro français à 10 chiffres commençant par 0 ; les espaces, points et tirets sont acceptés en entrée, et le numéro est enregistré sans séparateurs (`06 12.34-56 78` → `0612345678`).\n4. Si l'événement est complet (nombre d'inscrits ≥ `capacity`) ou déjà commencé (`starts_at` passé), la requête est refusée en 422 avec une erreur sur la clé `event`.\n5. En cas de succès : 201 avec le JSON `{id, name, email, phone}` (valeurs enregistrées).\nToutes les erreurs de validation renvoient 422 au format standard de Laravel (`errors.<champ>`).",
+  "test_cmd": "php vendor/bin/phpunit -c tests_hidden/phpunit.xml",
+  "timeout_s": 1200
+}

@@ -1,0 +1,9 @@
+{
+  "id": "21-php-api-catalogue",
+  "lang": "php",
+  "category": "feature-api",
+  "difficulty": 3,
+  "prompt": "`GET /api/products` (ProductController@index) renvoie aujourd'hui tous les produits bruts. Fais-en une vraie API de catalogue :\n1. Seuls les produits actifs (`is_active`) sont listés.\n2. Filtres facultatifs : `category` (slug de la catégorie), `min_price` et `max_price` en euros, bornes incluses (ex. `12.5`), comparés à `price_cents` ; `q` (le nom contient ce texte, sans tenir compte de la casse).\n3. Tri via `sort` : `name`, `price` ou `created_at`, préfixé de `-` pour l'ordre décroissant (ex. `sort=-price`). Par défaut, `name` croissant. À valeur de tri égale, l'id croissant départage. Toute autre valeur → 422 avec une erreur sur `sort`. `min_price`/`max_price` non numériques ou négatifs → 422.\n4. Pagination : `per_page` (15 par défaut, plafonné à 50 si on demande plus, 422 si < 1) et `page`. Les liens de pagination conservent les paramètres de la requête.\n5. Réponse au format d'une ressource API Laravel paginée (`App\\Http\\Resources\\ProductResource`) : `data` contient `{id, name, price, category}` où `price` est une chaîne en euros avec 2 décimales et un point (`1250` → `\"12.50\"`) et `category` le slug de la catégorie (ou `null`) ; `links` et `meta` sont ceux de la pagination Laravel (`meta.current_page`, `meta.per_page`, `meta.total`, `meta.last_page`...).\nAu plus 3 requêtes SQL par appel.",
+  "test_cmd": "php vendor/bin/phpunit -c tests_hidden/phpunit.xml",
+  "timeout_s": 1500
+}

@@ -1,0 +1,9 @@
+{
+  "id": "08-py-async-concurrence",
+  "lang": "python",
+  "category": "async",
+  "difficulty": 3,
+  "prompt": "fetch_all (fetcher.py) doit paralléliser les appels avec une limite de concurrence, mais en pratique elle est séquentielle et la limite n'est pas respectée. Corrige-la :\n- les appels se font vraiment en parallèle, avec au plus `limit` appels simultanés ;\n- les résultats sont retournés dans le même ordre que `urls` ;\n- si un appel lève une exception, l'exception est mise à la place du résultat, sans interrompre les autres appels ;\n- ajoute un paramètre optionnel `timeout` (secondes par appel, None par défaut) : en cas de dépassement, le résultat est une TimeoutError (asyncio.TimeoutError convient) et la place est libérée pour les appels suivants.\nGarde la signature async def fetch_all(urls, fetch, limit=5, timeout=None).",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}

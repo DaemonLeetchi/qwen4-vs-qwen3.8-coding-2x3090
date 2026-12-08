@@ -1,0 +1,9 @@
+{
+  "id": "13-js-debounce",
+  "lang": "javascript",
+  "category": "bugfix+feature",
+  "difficulty": 3,
+  "prompt": "La fonction debounce de src/debounce.js perd les arguments et le `this` de l'appel. Corrige-la et ajoute :\n- un 3e paramètre options `{ leading = false, trailing = true }` : avec leading, la fonction est appelée immédiatement au premier appel d'une rafale ; avec trailing, elle est appelée `wait` ms après le dernier appel, avec les derniers arguments. Si leading et trailing sont tous deux vrais et qu'il n'y a eu qu'un seul appel dans la rafale, la fonction n'est appelée qu'une fois ;\n- une méthode `.cancel()` qui annule l'appel en attente ;\n- une méthode `.flush()` qui exécute immédiatement l'appel en attente, s'il y en a un, et retourne le résultat du dernier appel de fn.\nAucune dépendance externe. Tests : `node --test`.",
+  "test_cmd": "node --test tests_hidden/*.test.js",
+  "timeout_s": 900
+}

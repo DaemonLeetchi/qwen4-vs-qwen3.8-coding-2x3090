@@ -1,0 +1,9 @@
+{
+  "id": "10-py-stats-logs",
+  "lang": "python",
+  "category": "feature+algo",
+  "difficulty": 3,
+  "prompt": "Dans logstats.py, implémente `endpoint_stats(lines) -> dict` à partir des lignes de log d'accès (format décrit dans le module, la fonction parse_line existe déjà).\n- Clé : \"MÉTHODE chemin_normalisé\", par exemple \"GET /api/users/:id\". Normalisation : on retire la query string, on remplace chaque segment de chemin entièrement numérique par `:id`, et on supprime le `/` final (sauf pour la racine `/`).\n- Valeur : dict avec \"count\" (int), \"p50\" et \"p95\" (latence en secondes, méthode du rang le plus proche : valeur triée d'indice ceil(p/100 × n) − 1), et \"error_rate\" (proportion de statuts ≥ 500, float arrondi à 4 décimales).\n- Les lignes mal formées sont ignorées.",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}

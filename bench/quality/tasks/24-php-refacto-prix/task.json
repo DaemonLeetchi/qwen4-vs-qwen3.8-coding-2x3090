@@ -1,0 +1,9 @@
+{
+  "id": "24-php-refacto-prix",
+  "lang": "php",
+  "category": "refactor-multi-fichiers",
+  "difficulty": 3,
+  "prompt": "Le calcul des prix est copié, avec des variantes incohérentes, à trois endroits : QuoteController (POST /api/quotes), la commande `cart:total` (app/Console/Commands/CartTotal.php) et le job ComputeOrderTotals. Factorise-le dans un service `App\\Services\\PriceCalculator` avec une méthode `calculate(array $lines, ?string $coupon = null): array`, utilisé par les trois, sans plus aucune copie de la logique (remise, coupon, TVA) dans ces trois fichiers. Les règles officielles, que les trois endroits doivent désormais respecter :\n1. Chaque ligne est `['qty' => int, 'unit_price_cents' => int]` ; sous-total = somme des qty × unit_price_cents.\n2. Remise de volume : si le sous-total est d'au moins 10 000 centimes, remise de 5 % du sous-total, arrondie au centime le plus proche (0,5 → au-dessus).\n3. Coupon `BIENVENUE` (casse indifférente) : 1 000 centimes de remise supplémentaire. Un autre code est ignoré. La remise totale ne dépasse jamais le sous-total.\n4. Base HT = sous-total − remise ; TVA = base × taux / 100, arrondie au centime le plus proche (0,5 → au-dessus) ; total = base + TVA.\n5. Le taux de TVA vient de `config('shop.vat_rate')` (nouveau fichier config/shop.php, variable d'environnement `SHOP_VAT_RATE`, 20 par défaut) et peut être décimal (5.5).\n`calculate()` retourne `['subtotal_cents' => int, 'discount_cents' => int, 'vat_cents' => int, 'total_cents' => int]`. Les formats de sortie existants (JSON de l'API, texte de la commande, colonnes de la commande en base) ne changent pas.",
+  "test_cmd": "php vendor/bin/phpunit -c tests_hidden/phpunit.xml",
+  "timeout_s": 1500
+}

@@ -1,0 +1,68 @@
+# Profil principal "solo" : Qwen3.8-27B INT8 W8A16 + MTP, vLLM tensor-parallel sur 2x RTX 3090 (PCIe, sans NVLink/P2P)
+# Recette : https://huggingface.co/lued/Qwen3.8-27B-INT8-W8A16-MTP
+# vLLM v0.33.0 : la v0.34.0 a retire le chemin Marlin INT8 utilise par ce checkpoint.
+#
+# Lancer :   docker compose -f compose/solo-int8.yml up -d
+# Logs :     docker compose -f compose/solo-int8.yml logs -f
+# Arreter :  docker compose -f compose/solo-int8.yml down
+# Sans cache de prefixe (pour comparer) :
+#   $env:PREFIX_CACHE_ARG="--no-enable-prefix-caching"; docker compose -f compose/solo-int8.yml up -d
+
+name: ia-locale
+
+services:
+  vllm:
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:v0.33.0}
+    container_name: vllm-solo-int8
+    ports:
+      - "8000:8000"
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      HF_HUB_OFFLINE: "1"
+      NCCL_P2P_DISABLE: "1"          # pas de P2P sur GeForce / WSL2
+      NCCL_CUMEM_ENABLE: "0"
+      VLLM_WORKER_MULTIPROC_METHOD: spawn
+      # PAS de PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True : sous WSL2, il plante
+      # ("CUDA driver error: device not ready / Failed to create GPU mapping" dans setAccess)
+      OMP_NUM_THREADS: "1"
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+      - vllm-cache:/root/.cache/vllm      # caches torch.compile / CUDA graphs
+      - triton-cache:/root/.triton
+    command:
+      - --model=lued/Qwen3.8-27B-INT8-W8A16-MTP
+      - --served-model-name=qwen3.8-27b
+      - --host=0.0.0.0
+      - --port=8000
+      - --tensor-parallel-size=2
+      - --dtype=bfloat16
+      - --max-model-len=${MAX_MODEL_LEN:-262144}
+      - --gpu-memory-utilization=${GPU_MEM:-0.92}
+      - --max-num-seqs=${MAX_NUM_SEQS:-1}
+      - --max-num-batched-tokens=8192
+      - --kv-cache-dtype=fp8_e4m3
+      - --enable-chunked-prefill
+      - --mamba-cache-mode=align
+      # Cache de prefixe ACTIVE par defaut (valide le 29/11 : tours d'agent ~3-4 s au lieu de 14-28 s ;
+      # sorties coherentes, variations mineures de formulation). Pour le couper : PREFIX_CACHE_ARG=--no-enable-prefix-caching
+      - ${PREFIX_CACHE_ARG:---enable-prefix-caching}
+      - --disable-custom-all-reduce
+      - --speculative-config={"method":"mtp","num_speculative_tokens":${SPEC_N:-3}}
+      - --reasoning-parser=qwen3
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen3_coder
+      - --trust-remote-code
+    restart: "no"
+
+volumes:
+  hf-cache:
+    external: true
+  vllm-cache:
+  triton-cache:

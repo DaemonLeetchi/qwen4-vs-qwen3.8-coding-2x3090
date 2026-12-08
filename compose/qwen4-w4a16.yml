@@ -1,0 +1,70 @@
+# ESSAI Qwen4-35B-A3B W4A16 (experts INT4, table n-gram FP8 lue sur disque) + MTP, vLLM TP=2 sur 2x RTX 3090
+# Recette : https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090 ("tier 1", sans P2P), MTP passé à 2 et batch à 8192 (mesuré le 08/12 : +17 % décodage, +25 % prefill)
+# Checkpoint : Tech2wild/Qwen4-35B-A3B-W4A16-FP8PLE (dans le volume hf-cache)
+# Image : vllm/vllm-openai:qwen4 figée sur le digest testé par l'auteur
+#   (sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286), étiquetée localement qwen4-tonyd2wild.
+#
+# Ne tourne PAS en même temps que solo-int8.yml (même port, mêmes cartes) : arrêter l'un avant de lancer l'autre.
+# Lancer :   docker compose -f compose/qwen4-w4a16.yml up -d
+# Logs :     docker compose -f compose/qwen4-w4a16.yml logs -f
+# Arreter :  docker compose -f compose/qwen4-w4a16.yml down
+
+name: ia-locale-qwen4
+
+services:
+  vllm:
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:qwen4-tonyd2wild}
+    container_name: vllm-qwen4-w4a16
+    ports:
+      - "8000:8000"
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      HF_HUB_OFFLINE: "1"
+      NCCL_P2P_DISABLE: "1"          # pas de P2P sur GeForce / WSL2
+      NCCL_CUMEM_ENABLE: "0"
+      VLLM_WORKER_MULTIPROC_METHOD: spawn
+      VLLM_USE_RUST_FRONTEND: "1"    # recommandé par la recette officielle et par tonyd2wild
+      VLLM_ENGINE_READY_TIMEOUT_S: "3600"   # 1er démarrage : compilation JIT longue
+      # PAS de PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True (plante sous WSL2)
+      OMP_NUM_THREADS: "1"
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+      - vllm-cache-qwen4:/root/.cache/vllm
+      - triton-cache-qwen4:/root/.triton
+    command:
+      - --model=Tech2wild/Qwen4-35B-A3B-W4A16-FP8PLE
+      - --served-model-name=qwen4-35b-a3b
+      - --host=0.0.0.0
+      - --port=8000
+      - --trust-remote-code
+      - --tensor-parallel-size=2
+      - --disable-custom-all-reduce
+      # Table n-gram (20 Go) lue sur disque à chaque pas, ni en VRAM ni en RAM
+      - --engram-config.disk_offload=true
+      - --max-model-len=${MAX_MODEL_LEN:-262144}
+      - --gpu-memory-utilization=${GPU_MEM:-0.92}
+      - --max-num-seqs=${MAX_NUM_SEQS:-1}
+      - --max-num-batched-tokens=${MAX_BATCHED:-8192}
+      - --limit-mm-per-prompt={"image":0,"video":0}   # texte seul : pas de mémoire pour la vision
+      - ${PREFIX_CACHE_ARG:---enable-prefix-caching}
+      - --speculative-config={"method":"mtp","num_speculative_tokens":${SPEC_N:-2},"index_share_for_mtp_iteration":true}
+      # Niveau de réflexion par défaut (xhigh | high | low | off) ; une requête peut toujours le surcharger.
+      # "high" = défaut du modèle (très verbeux sur les tâches difficiles) ; "low" = essai du 08/12.
+      - --default-chat-template-kwargs={"reasoning_effort":"${REASONING_EFFORT:-low}"}
+      - --reasoning-parser=qwen4
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen4
+    restart: "no"
+
+volumes:
+  hf-cache:
+    external: true
+  vllm-cache-qwen4:
+  triton-cache-qwen4:

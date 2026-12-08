@@ -1,0 +1,9 @@
+{
+  "id": "20-php-securite-notes",
+  "lang": "php",
+  "category": "securite",
+  "difficulty": 3,
+  "prompt": "Un audit de sécurité de l'API de notes (routes/api.php, ProfileController, NoteController, modèles User et Note) a relevé plusieurs failles. Corrige-les toutes pour respecter ces règles :\n1. Toutes les routes exigent un utilisateur connecté (401 sinon).\n2. `PUT /api/profile` ne peut modifier que `name` (obligatoire, chaîne, 100 caractères max) et `email` (obligatoire, e-mail valide, unique parmi les utilisateurs sauf soi-même). Tout autre champ envoyé (`is_admin`, `password`, `email_verified_at`...) est ignoré. Réponse 200 : `{id, name, email, is_admin}`.\n3. `GET /api/notes` ne liste que les notes de l'utilisateur connecté (même pour un admin), triées par id. Le paramètre `?search=` filtre les notes dont le titre contient le texte cherché, pris littéralement : `%` et `_` n'ont pas de sens spécial, et aucune injection SQL ne doit être possible. Réponse : `{data: [{id, title, body}]}`.\n4. `POST /api/notes` : `title` obligatoire (200 caractères max), `body` facultatif (chaîne). La note appartient toujours à l'utilisateur connecté, quoi que contienne la requête. Réponse 201 : `{id, title, body}`.\n5. `GET /api/notes/{note}` et `DELETE /api/notes/{note}` : autorisés au propriétaire et aux admins (`is_admin`). `PUT /api/notes/{note}` : propriétaire uniquement (mêmes règles de validation que la création). Sinon 403.\nLes tests tournent sur SQLite.",
+  "test_cmd": "php vendor/bin/phpunit -c tests_hidden/phpunit.xml",
+  "timeout_s": 1500
+}

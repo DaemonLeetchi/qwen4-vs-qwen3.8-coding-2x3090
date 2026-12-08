@@ -1,0 +1,9 @@
+{
+  "id": "16-js-fusion-securite",
+  "lang": "javascript",
+  "category": "securite",
+  "difficulty": 2,
+  "prompt": "Un audit de sécurité signale que deepMerge (src/merge.js), utilisé pour fusionner la configuration utilisateur reçue en JSON dans la configuration par défaut, est vulnérable à la pollution de prototype. Corrige-la avec ces exigences :\n- ignorer les clés `__proto__`, `constructor` et `prototype`, à tous les niveaux ;\n- ne muter aucun des arguments : retourner un nouvel objet ;\n- fusionner récursivement les objets simples (plain objects) ;\n- remplacer les tableaux par une copie du tableau source, sans fusion ;\n- copier telles quelles les autres valeurs (nombres, chaînes, null, Date…) ;\n- accepter un nombre quelconque de sources : deepMerge(defaults, a, b), où la dernière source gagne.\nTests : `node --test`.",
+  "test_cmd": "node --test tests_hidden/*.test.js",
+  "timeout_s": 900
+}

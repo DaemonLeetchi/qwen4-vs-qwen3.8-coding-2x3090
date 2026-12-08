@@ -1,0 +1,9 @@
+{
+  "id": "12-py-ecrire-tests",
+  "lang": "python",
+  "category": "ecriture-de-tests",
+  "difficulty": 2,
+  "prompt": "Le module roman.py (to_roman / from_roman) n'a aucun test. Écris une suite de tests pytest complète dans tests/test_roman.py : cas nominaux, bornes (1 et 3999), aller-retour, et toutes les erreurs documentées dans les docstrings. Ne modifie PAS roman.py. La qualité est évaluée en vérifiant que tes tests détectent des versions volontairement boguées du module.",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}

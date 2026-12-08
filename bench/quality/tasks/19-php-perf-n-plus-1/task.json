@@ -1,0 +1,9 @@
+{
+  "id": "19-php-perf-n-plus-1",
+  "lang": "php",
+  "category": "performance",
+  "difficulty": 2,
+  "prompt": "En production, `GET /api/orders` (OrderController@index) devient très lent quand il y a beaucoup de commandes : il exécute des requêtes SQL pour chaque commande. Corrige-le pour qu'il exécute **au plus 3 requêtes SQL au total**, quel que soit le nombre de commandes, sans changer la réponse JSON (mêmes champs, mêmes valeurs, même ordre) ni le filtre `?status=`. Ne modifie pas le schéma de la base.",
+  "test_cmd": "php vendor/bin/phpunit -c tests_hidden/phpunit.xml",
+  "timeout_s": 1200
+}

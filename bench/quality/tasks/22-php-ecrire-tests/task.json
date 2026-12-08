@@ -1,0 +1,9 @@
+{
+  "id": "22-php-ecrire-tests",
+  "lang": "php",
+  "category": "ecriture-de-tests",
+  "difficulty": 2,
+  "prompt": "La classe `App\\Support\\Iban` (app/Support/Iban.php) n'a aucun test. Écris une suite de tests PHPUnit complète dans `tests/Unit/IbanTest.php` : cas nominaux pour chaque pays géré, normalisation, sommes de contrôle invalides, longueurs, pays non gérés, formatage, et toutes les erreurs documentées dans les commentaires de la classe. Ne modifie PAS app/Support/Iban.php. La qualité est évaluée en vérifiant que tes tests détectent des versions volontairement boguées de la classe.",
+  "test_cmd": "php vendor/bin/phpunit -c tests_hidden/phpunit.xml",
+  "timeout_s": 900
+}

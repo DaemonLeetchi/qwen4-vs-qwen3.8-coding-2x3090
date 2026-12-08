@@ -1,0 +1,9 @@
+{
+  "id": "09-py-slugify-spec",
+  "lang": "python",
+  "category": "implementation-depuis-spec",
+  "difficulty": 2,
+  "prompt": "Implémente la fonction slugify de text_utils.py en respectant exactement SPEC.md. Ajoute des tests pytest dans tests/ qui couvrent les exemples de la spécification.",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}

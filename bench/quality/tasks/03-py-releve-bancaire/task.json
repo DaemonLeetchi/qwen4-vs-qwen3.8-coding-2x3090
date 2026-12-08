@@ -1,0 +1,9 @@
+{
+  "id": "03-py-releve-bancaire",
+  "lang": "python",
+  "category": "bugfix+parsing",
+  "difficulty": 2,
+  "prompt": "totals_by_category (transactions.py) plante ou donne des totaux faux sur l'export CSV de ma banque (exemple : data/releve.csv). Les champs peuvent être entre guillemets et contenir des virgules ou des guillemets doublés. Les montants sont au format français : \"1 234,56\", \"-12,50\", \"+3,40\", avec un espace normal, insécable (U+00A0) ou fine insécable (U+202F) comme séparateur de milliers. Corrige le chargement et parse_amount pour que les totaux soient exacts au centime : utilise Decimal, pas d'erreur d'arrondi flottant.",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}

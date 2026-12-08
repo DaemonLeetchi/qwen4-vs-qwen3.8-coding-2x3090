@@ -1,0 +1,9 @@
+{
+  "id": "18-php-relation-tags",
+  "lang": "php",
+  "category": "feature-eloquent",
+  "difficulty": 2,
+  "prompt": "Ajoute des tags aux articles (modèle Post existant) :\n1. Une migration crée la table `tags` (id, `name`, `slug` unique, timestamps) et la table pivot `post_tag` (`post_id`, `tag_id`, couple unique). Supprimer un article ou un tag supprime ses lignes du pivot (clés étrangères en cascade).\n2. Un modèle `App\\Models\\Tag` avec la relation `posts()`, et la relation `tags()` sur `Post` (plusieurs-à-plusieurs).\n3. `PUT /api/posts/{post}/tags` avec le corps `{\"tags\": [\"Laravel\", \"PHP 8\"]}` remplace les tags de l'article par cette liste. Un tag est identifié par son slug (`Str::slug` du nom) : s'il existe déjà, il est réutilisé (« laravel » et « Laravel » sont le même tag) ; sinon il est créé avec le nom fourni (espaces de début et de fin retirés). Une liste vide retire tous les tags. Validation (422) : `tags` doit être présent et être un tableau d'au plus 10 éléments ; chaque élément est une chaîne de 1 à 30 caractères. Réponse 200 : `{\"tags\": [{\"name\": ..., \"slug\": ...}, ...]}` triés par nom, sans doublon.\n4. `GET /api/tags/{slug}/posts` liste les articles publiés du tag (`published_at` non nul et passé), du plus récent au plus ancien : `{\"data\": [{\"title\": ..., \"slug\": ...}, ...]}`. Tag inconnu → 404.",
+  "test_cmd": "php vendor/bin/phpunit -c tests_hidden/phpunit.xml",
+  "timeout_s": 1200
+}

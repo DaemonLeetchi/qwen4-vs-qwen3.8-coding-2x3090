@@ -1,0 +1,9 @@
+{
+  "id": "02-py-cache-lru",
+  "lang": "python",
+  "category": "bugfix+perf",
+  "difficulty": 2,
+  "prompt": "Des utilisateurs signalent que LRUCache (lru.py) évince des éléments qui viennent pourtant d'être lus. Corrige le comportement LRU : get() et put() sur une clé existante doivent la marquer comme la plus récemment utilisée. Rends aussi get() et put() en O(1), car le cache contient des dizaines de milliers d'entrées en production. Garde la même API publique.",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}

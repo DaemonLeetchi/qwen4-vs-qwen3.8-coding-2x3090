@@ -1,0 +1,9 @@
+{
+  "id": "04-py-cli-todo",
+  "lang": "python",
+  "category": "feature",
+  "difficulty": 2,
+  "prompt": "Ajoute des fonctionnalités au CLI todo.py :\n1. `add` accepte une option `--priority {low,normal,high}` (défaut : normal), stockée dans le champ \"priority\".\n2. Nouvelle commande `done <id>` qui marque la tâche comme faite. Si l'id n'existe pas : écrire un message d'erreur sur stderr et faire retourner 1 à main(), sans lever d'exception.\n3. `list` accepte `--pending` (seulement les tâches non faites) et `--priority <p>` (filtre), combinables.\n4. `list` trie par priorité (high, puis normal, puis low), puis par id croissant.\n5. Format d'une ligne : `[x] 3: Titre` ; si la priorité n'est pas normal, ajouter ` [high]` ou ` [low]` en fin de ligne, par exemple `[ ] 4: Payer le loyer [high]`.\n6. Les fichiers existants sans champ \"priority\" doivent rester lisibles (priorité normal).\nmain(argv) doit retourner 0 en cas de succès.",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}

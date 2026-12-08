@@ -1,0 +1,9 @@
+{
+  "id": "23-php-bug-relances",
+  "lang": "php",
+  "category": "debug-depuis-ticket",
+  "difficulty": 2,
+  "prompt": "Lis ISSUE.md, trouve la ou les causes du problème décrit et corrige-les à la racine. Ajoute dans tests/ au moins un test de non-régression (classe de test PHPUnit) qui échouerait sans ta correction.",
+  "test_cmd": "php vendor/bin/phpunit -c tests_hidden/phpunit.xml",
+  "timeout_s": 1200
+}

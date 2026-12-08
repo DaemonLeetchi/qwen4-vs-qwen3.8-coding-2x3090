@@ -1,0 +1,9 @@
+{
+  "id": "06-py-perf-doublons",
+  "lang": "python",
+  "category": "performance",
+  "difficulty": 1,
+  "prompt": "find_duplicate_emails (dupes.py) est beaucoup trop lente sur notre base de 200 000 utilisateurs (elle ne termine pas). Optimise-la sans changer son comportement, docstring comprise.",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}

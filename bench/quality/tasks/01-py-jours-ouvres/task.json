@@ -1,0 +1,9 @@
+{
+  "id": "01-py-jours-ouvres",
+  "lang": "python",
+  "category": "bugfix",
+  "difficulty": 1,
+  "prompt": "Le module workdays.py retourne des résultats faux : par exemple, du lundi 2 au vendredi 6 juin 2025, il devrait y avoir 5 jours ouvrés. Corrige la fonction business_days (bornes incluses, week-ends et jours fériés passés en paramètre exclus, 0 si end < start). Ne change pas sa signature.",
+  "test_cmd": "python -m pytest -q -p no:cacheprovider --import-mode=importlib tests_hidden",
+  "timeout_s": 900
+}
